@@ -1,0 +1,7 @@
+subscription_id = ""
+
+location = "uksouth"
+
+ssh_public_key_path = ""
+
+vm_size = "Standard_B2ms"
