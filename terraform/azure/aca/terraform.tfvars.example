@@ -1,0 +1,10 @@
+subscription_id = ""
+tenant_id       = ""
+
+resource_group_name = ""
+location            = ""
+
+acr_name           = ""
+container_app_name = ""
+
+github_repository = ""
