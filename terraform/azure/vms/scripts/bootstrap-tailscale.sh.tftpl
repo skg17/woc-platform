@@ -1,0 +1,90 @@
+#!/bin/bash
+set -eu
+
+KEY_VAULT_NAME="${key_vault_name}"
+SECRET_NAME="tailscale-auth-key"
+HOSTNAME="vm-woc"
+
+echo "Installing prerequisites..."
+
+apt-get update -y
+apt-get install -y curl jq ca-certificates
+
+if ! command -v tailscale >/dev/null 2>&1; then
+    echo "Installing Tailscale..."
+    curl -fsSL https://tailscale.com/install.sh | sh
+fi
+
+systemctl enable --now tailscaled
+
+echo "Requesting managed identity token..."
+
+IMDS_URL="http://169.254.169.254/metadata/identity/oauth2/token?api-version=2018-02-01&resource=https%3A%2F%2Fvault.azure.net"
+
+IMDS_TOKEN=""
+
+for attempt in $(seq 1 10); do
+    IMDS_RESPONSE=$(curl -fsS \
+        --noproxy "*" \
+        -H "Metadata: true" \
+        "$IMDS_URL" || true)
+
+    IMDS_TOKEN=$(echo "$IMDS_RESPONSE" | jq -r '.access_token // empty')
+
+    if [ -n "$IMDS_TOKEN" ]; then
+        break
+    fi
+
+    echo "Waiting for managed identity..."
+    sleep 10
+done
+
+if [ -z "$IMDS_TOKEN" ]; then
+    echo "ERROR: Could not obtain managed identity token."
+    exit 1
+fi
+
+echo "Retrieving Tailscale key from Key Vault..."
+
+SECRET_URL="https://$${KEY_VAULT_NAME}.vault.azure.net/secrets/$${SECRET_NAME}?api-version=7.4"
+
+TS_AUTH_KEY=""
+
+for attempt in $(seq 1 30); do
+    SECRET_RESPONSE=$(curl -fsS \
+        -H "Authorization: Bearer $${IMDS_TOKEN}" \
+        "$${SECRET_URL}" 2>/dev/null || true)
+
+    TS_AUTH_KEY=$(echo "$SECRET_RESPONSE" | jq -r '.value // empty')
+
+    if [ -n "$TS_AUTH_KEY" ]; then
+        break
+    fi
+
+    echo "Waiting for Key Vault access ($${attempt}/30)..."
+    sleep 10
+done
+
+unset IMDS_TOKEN IMDS_RESPONSE SECRET_RESPONSE
+
+if [ -z "$TS_AUTH_KEY" ]; then
+    echo "ERROR: Could not retrieve Tailscale auth key."
+    exit 1
+fi
+
+echo "Authenticating with Tailscale..."
+
+AUTH_FILE=$(mktemp /run/tailscale-auth.XXXXXX)
+chmod 600 "$AUTH_FILE"
+trap 'rm -f "$AUTH_FILE"; unset TS_AUTH_KEY' EXIT
+
+printf '%s' "$TS_AUTH_KEY" > "$AUTH_FILE"
+unset TS_AUTH_KEY
+
+tailscale up \
+    --auth-key="file:$${AUTH_FILE}" \
+    --hostname="$${HOSTNAME}"
+
+echo "Tailscale configuration completed."
+
+tailscale status
