@@ -11,6 +11,10 @@ resource "azurerm_linux_virtual_machine" "main" {
     azurerm_network_interface.main.id
   ]
 
+  identity {
+    type = "SystemAssigned"
+  }
+
   admin_ssh_key {
     username   = "${var.project}-admin"
     public_key = file(pathexpand(var.vm_ssh_public_key_path))

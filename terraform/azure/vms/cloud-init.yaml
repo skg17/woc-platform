@@ -1,0 +1,7 @@
+package_update: true
+
+packages:
+  - curl
+
+runcmd:
+  - curl -fsSL https://tailscale.com/install.sh | sh

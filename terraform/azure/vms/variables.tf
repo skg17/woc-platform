@@ -3,6 +3,11 @@ variable "subscription_id" {
   type        = string
 }
 
+variable "tenant_id" {
+  description = "The tenant ID for the Azure resources"
+  type        = string
+}
+
 variable "location" {
   description = "The location of the resources"
   type        = string
@@ -43,4 +48,9 @@ variable "vm_ssh_public_key_path" {
   description = "The path to the SSH public key for the virtual machine"
   type        = string
   default     = "~/.ssh/woc-platform-azure.pub"
+}
+
+variable "key_vault_name" {
+  description = "The name of the Azure Key Vault"
+  type        = string
 }

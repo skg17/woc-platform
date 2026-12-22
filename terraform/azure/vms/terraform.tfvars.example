@@ -1,1 +1,3 @@
 subscription_id = ""
+tenant_id       = ""
+key_vault_name = ""
