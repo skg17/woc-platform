@@ -11,6 +11,11 @@ terraform {
       source  = "hashicorp/azuread"
       version = "~> 3.0"
     }
+
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = ">= 5.8.2"
+    }
   }
 }
 
@@ -22,4 +27,8 @@ provider "azurerm" {
 
 provider "azuread" {
   tenant_id = var.tenant_id
+}
+
+provider "cloudflare" {
+  api_token = var.cloudflare_token
 }

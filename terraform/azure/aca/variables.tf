@@ -55,3 +55,31 @@ variable "project" {
   type        = string
   default     = "fin-ale"
 }
+
+variable "cloudflare_zone" {
+  description = "Domain used to expose the ACA instance to the Internet"
+  type        = string
+}
+
+variable "cloudflare_zone_id" {
+  description = "Zone ID for your domain"
+  type        = string
+}
+
+variable "cloudflare_account_id" {
+  description = "Account ID for your Cloudflare account"
+  type        = string
+  sensitive   = true
+}
+
+variable "cloudflare_cname" {
+  description = "CNAME for your Cloudflare tunnel"
+  type        = string
+  default     = "finale"
+}
+
+variable "cloudflare_token" {
+  description = "Cloudflare API token"
+  type        = string
+  sensitive   = true
+}
