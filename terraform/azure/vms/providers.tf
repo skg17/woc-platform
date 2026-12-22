@@ -11,6 +11,11 @@ terraform {
       source  = "hashicorp/azuread"
       version = "~> 3.0"
     }
+
+    github = {
+      source  = "integrations/github"
+      version = "~> 6.0"
+    }
   }
 }
 
@@ -22,4 +27,8 @@ provider "azurerm" {
 
 provider "azuread" {
   tenant_id = var.tenant_id
+}
+
+provider "github" {
+  owner = var.github_user
 }

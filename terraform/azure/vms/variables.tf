@@ -58,5 +58,11 @@ variable "key_vault_name" {
 variable "github_repo" {
   description = "The GitHub repository for the application"
   type        = string
-  default     = "skg17/woc-platform"
+  default     = "woc-platform"
+}
+
+variable "github_user" {
+  description = "The GitHub repository for the application"
+  type        = string
+  default     = "skg17"
 }
