@@ -54,3 +54,9 @@ variable "key_vault_name" {
   description = "The name of the Azure Key Vault"
   type        = string
 }
+
+variable "github_repo" {
+  description = "The GitHub repository for the application"
+  type        = string
+  default     = "skg17/woc-platform"
+}

@@ -70,6 +70,7 @@ override.tf.json
 # example: *tfplan*
 *.tfplan
 tfplan
+ftplan
 
 # Ignore CLI configuration files
 .terraformrc
