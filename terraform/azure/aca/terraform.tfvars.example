@@ -7,4 +7,10 @@ location            = ""
 acr_name           = ""
 container_app_name = ""
 
-github_repository = ""
+github_repo = ""
+
+cloudflare_zone       = ""
+cloudflare_zone_id    = ""
+cloudflare_account_id = ""
+cloudflare_cname      = ""
+cloudflare_token      = ""
